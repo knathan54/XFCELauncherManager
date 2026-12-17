@@ -52,6 +52,8 @@ public class XFCELauncherManager extends JFrame {
 
     private final Map<Integer, String> panelLocations
             = new HashMap<>();
+    private final Map<Integer, String> launcherNames
+            = new HashMap<>();
 
     private final DefaultListModel<Item> modelA
             = new DefaultListModel<>();
@@ -158,6 +160,31 @@ public class XFCELauncherManager extends JFrame {
                 return this;
             }
         });
+        DefaultListCellRenderer launcherRenderer
+                = new DefaultListCellRenderer() {
+
+            @Override
+            public java.awt.Component getListCellRendererComponent(
+                    JList<?> list, Object value, int index,
+                    boolean isSelected, boolean cellHasFocus) {
+
+                super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+
+                if (value instanceof Integer) {
+                    int id = (Integer) value;
+
+                    setText("Launcher " + id + " - "
+                            + launcherNames.getOrDefault(id, "Unknown"));
+                }
+
+                return this;
+            }
+        };
+
+        launcherA.setRenderer(launcherRenderer);
+        launcherB.setRenderer(launcherRenderer);
+
     }
 
     private JPanel createLauncherPanel(
@@ -266,7 +293,9 @@ public class XFCELauncherManager extends JFrame {
             launcherA.removeAllItems();
             launcherB.removeAllItems();
 
+            launcherNames.clear();
             for (int id : launchers) {
+                launcherNames.put(id, config.getLauncherName(id));
                 launcherA.addItem(id);
                 launcherB.addItem(id);
             }
@@ -310,6 +339,11 @@ public class XFCELauncherManager extends JFrame {
                         = config.getDesktopName(id, filename);
 
                 model.addElement(new Item(filename, name));
+
+                launcherNames.put(id, config.getLauncherName(id));
+
+                launcherA.repaint();
+                launcherB.repaint();
             }
 
         } catch (Exception ex) {

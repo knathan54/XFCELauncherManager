@@ -232,6 +232,22 @@ public class XFCEConfigReader {
         }
     } catch (Exception e) {
         return "Unknown";
+    }    
+}
+    
+    public String getLauncherName(int launcherID) {
+    try {
+        List<String> items = getLauncherItems(launcherID);
+
+        if (items.isEmpty()) {
+            return "Empty";
+        }
+
+        return getDesktopName(launcherID, items.get(0));
+
+    } catch (Exception e) {
+        return "Unavailable";
     }
 }
+    
 }

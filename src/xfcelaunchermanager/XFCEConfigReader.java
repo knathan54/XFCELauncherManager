@@ -195,4 +195,43 @@ public class XFCEConfigReader {
 
         return filename;
     }
+    
+    public String getPanelLocation(int panelID) {
+    try {
+        String position = property(
+                "/panels/panel-" + panelID + "/position");
+
+        int p = Integer.parseInt(
+                position.trim().split(";")[0].substring(2));
+
+        switch (p) {
+            case 0:
+                return "Floating";
+            case 1:
+            case 3:
+                return "Right";
+            case 2:
+                return "Top Right";
+            case 4:
+                return "Bottom Right";
+            case 5:
+            case 7:
+                return "Left";
+            case 6:
+                return "Top Left";
+            case 8:
+                return "Bottom Left";
+            case 9:
+            case 11:
+                return "Top";
+            case 10:
+            case 12:
+                return "Bottom";
+            default:
+                return "Unknown";
+        }
+    } catch (Exception e) {
+        return "Unknown";
+    }
+}
 }

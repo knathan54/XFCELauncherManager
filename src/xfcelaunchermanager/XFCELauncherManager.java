@@ -14,7 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 /**
  *
  * @author Kevin Nathan, Project 54 Enterprises
@@ -32,12 +31,14 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.*;
 import java.awt.datatransfer.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class XFCELauncherManager extends JFrame {
 
     private final XFCEConfigReader config = new XFCEConfigReader();
     private final XFCEConfigWriter writer = new XFCEConfigWriter();
-    
+
     private static final String CHANNEL = "xfce4-panel";
 
     private final Path base = Paths.get(
@@ -48,6 +49,9 @@ public class XFCELauncherManager extends JFrame {
     private final JComboBox<Integer> panelBox = new JComboBox<>();
     private final JComboBox<Integer> launcherA = new JComboBox<>();
     private final JComboBox<Integer> launcherB = new JComboBox<>();
+
+    private final Map<Integer, String> panelLocations
+            = new HashMap<>();
 
     private final DefaultListModel<Item> modelA
             = new DefaultListModel<>();
@@ -134,6 +138,26 @@ public class XFCELauncherManager extends JFrame {
                 loadItems(false);
             }
         });
+
+        panelBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(
+                    JList<?> list, Object value, int index,
+                    boolean isSelected, boolean cellHasFocus) {
+
+                super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+
+                if (value instanceof Integer) {
+                    int id = (Integer) value;
+
+                    setText("Panel " + id + " - "
+                            + panelLocations.getOrDefault(id, "Unknown"));
+                }
+
+                return this;
+            }
+        });
     }
 
     private JPanel createLauncherPanel(
@@ -208,7 +232,9 @@ public class XFCELauncherManager extends JFrame {
 
             panelBox.removeAllItems();
 
+            panelLocations.clear();
             for (int id : config.getPanelIDs()) {
+                panelLocations.put(id, config.getPanelLocation(id));
                 panelBox.addItem(id);
             }
 
